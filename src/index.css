@@ -1,6 +1,34 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-office-bg: #eff6ff;
+  --color-office-fg: #1d4ed8;
+  --color-office-ring: rgba(29, 78, 216, 0.22);
+  --color-office-glow: rgba(59, 130, 246, 0.25);
+  --color-pagi-bg: #ecfdf5;
+  --color-pagi-fg: #047857;
+  --color-pagi-ring: rgba(4, 120, 87, 0.22);
+  --color-pagi-glow: rgba(4, 120, 87, 0.22);
+  --color-tengah-bg: #f0fdfa;
+  --color-tengah-fg: #0f766e;
+  --color-tengah-ring: rgba(15, 118, 110, 0.22);
+  --color-tengah-glow: rgba(15, 118, 110, 0.22);
+  --color-siang-bg: #fffbeb;
+  --color-siang-fg: #b45309;
+  --color-siang-ring: rgba(180, 83, 9, 0.22);
+  --color-siang-glow: rgba(180, 83, 9, 0.22);
+  --color-malam-bg: #f5f3ff;
+  --color-malam-fg: #6d28d9;
+  --color-malam-ring: rgba(109, 40, 217, 0.22);
+  --color-malam-glow: rgba(109, 40, 217, 0.25);
+  --color-libur-bg: #f1f5f9;
+  --color-libur-fg: #64748b;
+  --color-libur-ring: rgba(100, 116, 139, 0.18);
+  --color-libur-glow: rgba(100, 116, 139, 0.18);
+}
 
 @layer base {
   body {
