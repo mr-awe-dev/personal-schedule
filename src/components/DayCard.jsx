@@ -1,0 +1,48 @@
+const SHIFT_CLASS = {
+  office: 'bg-office-bg text-office-fg border-office-ring',
+  pagi: 'bg-pagi-bg text-pagi-fg border-pagi-ring',
+  tengah: 'bg-tengah-bg text-tengah-fg border-tengah-ring',
+  siang: 'bg-siang-bg text-siang-fg border-siang-ring',
+  malam: 'bg-malam-bg text-malam-fg border-malam-ring',
+  libur: 'bg-libur-bg text-libur-fg border-libur-ring',
+};
+
+export default function DayCard({ item, filter, idx, onClick }) {
+  const isDimmed = filter !== 'all' && item.type !== filter;
+  const shiftClass = SHIFT_CLASS[item.type] || SHIFT_CLASS.libur;
+  return (
+    <div
+      onClick={() => onClick(idx)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClick(idx); }}
+      role="button"
+      tabIndex={0}
+      className={`min-h-[118px] p-3 flex flex-col justify-between cursor-pointer relative transition-all duration-200 hover:z-10 hover:-translate-y-1 hover:shadow-md hover:rounded-lg border-b border-r border-gray-100 ${
+        item.otherMonth ? 'bg-gray-50/40' : ''
+      } ${isDimmed ? 'opacity-20 grayscale-60 hover:opacity-85 hover:grayscale-0' : ''} ${item.isToday ? 'bg-blue-50/50 ring-1 ring-blue-500' : ''}`}
+      aria-label={`Shift ${item.label} ${item.time}`}
+    >
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-sm font-extrabold tracking-tight">{item.date}</span>
+        {item.isToday && (
+          <span className="text-[10px] font-extrabold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-blue-600 text-white">Hari Ini</span>
+        )}
+      </div>
+      <div className="flex-1">
+        <div className={`px-2 py-1 rounded-lg font-bold text-xs border ${shiftClass}`}>
+          {item.label}
+          {item.time !== '-' && <span className="block text-[10px] font-semibold mt-0.5 font-mono text-slate-600">{item.time}</span>}
+        </div>
+        <div className="mt-2 flex items-center gap-1 text-xs text-slate-500 whitespace-nowrap overflow-hidden text-ellipsis">
+          {item.type !== 'libur' ? (
+            <>
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+              {item.partner}
+            </>
+          ) : (
+            'Istirahat / Off'
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
