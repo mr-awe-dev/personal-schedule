@@ -1,0 +1,64 @@
+import { useEffect } from 'react';
+
+const SHIFT_CLASS = {
+  office: 'bg-office-bg text-office-fg border-office-ring',
+  pagi: 'bg-pagi-bg text-pagi-fg border-pagi-ring',
+  tengah: 'bg-tengah-bg text-tengah-fg border-tengah-ring',
+  siang: 'bg-siang-bg text-siang-fg border-siang-ring',
+  malam: 'bg-malam-bg text-malam-fg border-malam-ring',
+  libur: 'bg-libur-bg text-libur-fg border-libur-ring',
+};
+
+export default function DetailModal({ isOpen, onClose, item }) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !item) return null;
+  const shiftClass = SHIFT_CLASS[item.type] || SHIFT_CLASS.libur;
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 bg-slate-900/55 backdrop-blur-sm transition-opacity duration-200"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-2xl border border-gray-200 bg-white/95 backdrop-blur-md p-5 shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <div className="text-xl font-extrabold tracking-tight">{item.fullDate}</div>
+            <div className="text-sm text-slate-500">{item.day} &middot; Minggu ke-{item.week}</div>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded border border-gray-200 bg-gray-50 text-slate-700 text-sm font-bold grid place-items-center hover:bg-gray-100 transition-colors" aria-label="Tutup">&times;</button>
+        </div>
+        <div className={`px-2 py-1 rounded-lg font-bold text-xs border ${shiftClass}`}>
+          Shift {item.label}
+        </div>
+        <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-gray-100">
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-500">Jam Kerja</span>
+            <strong className="font-mono text-slate-600">{item.time === '-' ? 'Tidak ada jadwal' : item.time + ' WIB'}</strong>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-500">Durasi Shift</span>
+            <strong>{item.type === 'libur' ? '0 Jam (Libur)' : '8 Jam Kerja'}</strong>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-500">Partner Tim</span>
+            <strong>{item.partner === '-' ? 'Tidak ada' : item.partner}</strong>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-slate-500">Catatan</span>
+            <strong>{item.otherMonth ? 'Periode transisi kalender Desember' : item.type === 'libur' ? 'Hari libur terjadwal' : 'Jadwal operasional aktif'}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
