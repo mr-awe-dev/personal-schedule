@@ -22,7 +22,7 @@ export default function DayCard({ item, filter, idx, onClick }) {
       aria-label={`Shift ${item.label} ${item.time}`}
     >
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-extrabold tracking-tight">{item.date}</span>
+        <span className="text-sm font-extrabold tracking-tight">{item.date}<span className="lg:hidden text-xs font-medium text-slate-400"> · {item.shortDay}</span></span>
         {item.isToday && (
           <span className="text-[10px] font-extrabold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-blue-600 text-white">Hari Ini</span>
         )}

@@ -28,7 +28,7 @@ function Counter({ target }) {
 
 export default function StatsRow({ stats, currentFilter, onFilter }) {
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-6">
+    <section className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-6">
       {stats.map((s, idx) => (
         <div
           key={s.key}
