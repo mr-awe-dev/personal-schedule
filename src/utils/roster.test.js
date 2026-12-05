@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterBySearch, shiftHours, sortRoster, toRosterItem, totalHours } from './roster.js';
+import { filterBySearch, filterByWeek, shiftHours, sortRoster, toRosterItem, totalHours } from './roster.js';
 
 describe('toRosterItem', () => {
   it('builds a roster item from a form value', () => {
@@ -48,6 +48,23 @@ describe('shiftHours', () => {
 describe('totalHours', () => {
   it('sums the month', () => {
     expect(totalHours([{ time: '09:00 - 17:00' }, { time: '15:00 - 23:00' }, { time: '-' }])).toBe(16);
+  });
+});
+
+describe('filterByWeek', () => {
+  const roster = [
+    { date: '1 Des', week: 1 },
+    { date: '7 Des', week: 1 },
+    { date: '8 Des', week: 2 },
+  ];
+
+  it('returns all items for all', () => {
+    expect(filterByWeek(roster, 'all')).toHaveLength(3);
+  });
+
+  it('matches numeric and string weeks', () => {
+    expect(filterByWeek(roster, 2)).toEqual([roster[2]]);
+    expect(filterByWeek(roster, '1')).toEqual([roster[0], roster[1]]);
   });
 });
 

@@ -12,6 +12,9 @@ export default function Toolbar({
   holidaySummary,
   searchTerm,
   onSearchChange,
+  weeks,
+  weekFilter,
+  onWeekChange,
   onExport,
   months,
   activeMonth,
@@ -55,6 +58,17 @@ export default function Toolbar({
           aria-label="Cari jadwal"
           className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
         />
+        <select
+          value={weekFilter}
+          onChange={(e) => onWeekChange(e.target.value)}
+          aria-label="Pilih minggu"
+          className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+        >
+          <option value="all">Semua minggu</option>
+          {weeks.map((week) => (
+            <option key={week} value={week}>Minggu {week}</option>
+          ))}
+        </select>
         <select
           value=""
           onChange={(e) => onExport(e.target.value)}

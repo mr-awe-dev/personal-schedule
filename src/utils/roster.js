@@ -47,6 +47,11 @@ export function totalHours(roster) {
   return roster.reduce((sum, item) => sum + shiftHours(item.time), 0);
 }
 
+export function filterByWeek(roster, week) {
+  if (!week || week === 'all') return roster;
+  return roster.filter((item) => String(item.week) === String(week));
+}
+
 export function filterBySearch(roster, term) {
   const query = String(term).trim().toLowerCase();
   if (!query) return roster;

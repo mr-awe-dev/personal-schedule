@@ -21,7 +21,7 @@ import {
   monthShort,
   todayIso,
 } from './utils/date.js';
-import { sortRoster, toRosterItem, totalHours, filterBySearch } from './utils/roster.js';
+import { sortRoster, toRosterItem, totalHours, filterBySearch, filterByWeek } from './utils/roster.js';
 import { exportRoster } from './utils/export.js';
 import { holidayStats } from './utils/holidays.js';
 
@@ -42,6 +42,7 @@ export default function App() {
   const [currentFilter, setCurrentFilter] = useState('all');
   const [currentView, setCurrentView] = useState('calendar');
   const [searchTerm, setSearchTerm] = useState('');
+  const [weekFilter, setWeekFilter] = useState('all');
   const [activeMonth, setActiveMonth] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -67,7 +68,12 @@ export default function App() {
     [roster, activeMonthKey],
   );
 
-  const visibleData = useMemo(() => filterBySearch(monthData, searchTerm), [monthData, searchTerm]);
+  const visibleData = useMemo(
+    () => filterBySearch(filterByWeek(monthData, weekFilter), searchTerm),
+    [monthData, weekFilter, searchTerm],
+  );
+
+  const weeks = useMemo(() => [...new Set(monthData.map((item) => item.week))].sort((a, b) => a - b), [monthData]);
 
   const shortMonth = monthShort(activeMonthKey);
   const monthHours = totalHours(monthData);
@@ -152,10 +158,16 @@ export default function App() {
           holidaySummary={holidaySummary}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
+          weeks={weeks}
+          weekFilter={weekFilter}
+          onWeekChange={setWeekFilter}
           onExport={(format) => exportRoster(visibleData, format, todayIso())}
           months={months}
           activeMonth={activeMonthKey}
-          onMonthChange={setActiveMonth}
+          onMonthChange={(month) => {
+            setActiveMonth(month);
+            setWeekFilter('all');
+          }}
           onAddShift={() => {
             setEditingItem(null);
             setFormOpen(true);
