@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { LOCALSTORAGE_KEYS, DEFAULT_THEME } from '../utils/constants.js';
+import { readStorage, writeStorage } from '../utils/storage.js';
+
+function preferredTheme() {
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return DEFAULT_THEME;
+}
 
 function loadTheme() {
-  try {
-    return localStorage.getItem(LOCALSTORAGE_KEYS.theme) || DEFAULT_THEME;
-  } catch {
-    return DEFAULT_THEME;
-  }
+  return readStorage(LOCALSTORAGE_KEYS.theme) || preferredTheme();
 }
 
 export function useTheme() {
@@ -14,7 +18,7 @@ export function useTheme() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(LOCALSTORAGE_KEYS.theme, theme);
+    writeStorage(LOCALSTORAGE_KEYS.theme, theme);
   }, [theme]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));

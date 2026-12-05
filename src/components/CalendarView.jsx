@@ -11,14 +11,20 @@ export default function CalendarView({ roster, filter, onDayClick, todayKey }) {
           <div key={d} className="py-2 text-center text-xs font-bold uppercase tracking-wider text-slate-400">{d}</div>
         ))}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7">
-        {Array.from({ length: offset }, (_, i) => (
-          <div key={`blank-${i}`} className="hidden lg:block min-h-[118px] border-b border-r border-gray-100 bg-gray-50/20" />
-        ))}
-        {roster.map((item, idx) => (
-          <DayCard key={item.date + idx} item={item} filter={filter} onClick={onDayClick} todayKey={todayKey} />
-        ))}
-      </div>
+      {roster.length === 0 ? (
+        <div className="p-8 text-center text-sm text-slate-500">
+          Tidak ada jadwal pada bulan atau filter ini.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7">
+          {Array.from({ length: offset }, (_, i) => (
+            <div key={`blank-${i}`} className="hidden lg:block min-h-[118px] border-b border-r border-gray-100 bg-gray-50/20" />
+          ))}
+          {roster.map((item, idx) => (
+            <DayCard key={item.date + idx} item={item} filter={filter} onClick={onDayClick} todayKey={todayKey} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }

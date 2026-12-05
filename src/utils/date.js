@@ -23,8 +23,9 @@ export function todayKey(date = new Date()) {
   return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}`;
 }
 
-export function isToday(item, key) {
-  return item.date === key;
+export function isToday(item, key, iso = todayIso()) {
+  const itemIso = toIsoDate(item);
+  return itemIso ? itemIso === iso : item.date === key;
 }
 
 export function parseFullDate(fullDate) {

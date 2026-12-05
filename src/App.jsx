@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useRoster } from './hooks/useRoster.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useShiftReminder } from './hooks/useShiftReminder.js';
+import { useToday } from './hooks/useToday.js';
 import Header from './components/Header.jsx';
 import ReminderBanner from './components/ReminderBanner.jsx';
 import StatsRow from './components/StatsRow.jsx';
@@ -19,7 +20,6 @@ import {
   monthLabel,
   monthShort,
   todayIso,
-  todayKey,
 } from './utils/date.js';
 import { sortRoster, toRosterItem, totalHours, filterBySearch } from './utils/roster.js';
 import { exportRoster } from './utils/export.js';
@@ -38,6 +38,7 @@ export default function App() {
   const { roster, saveRoster, resetRoster } = useRoster();
   const { theme, toggleTheme } = useTheme();
   const { next, permission, requestPermission } = useShiftReminder(roster);
+  const { key: today, iso: todayIsoValue } = useToday();
   const [currentFilter, setCurrentFilter] = useState('all');
   const [currentView, setCurrentView] = useState('calendar');
   const [searchTerm, setSearchTerm] = useState('');
@@ -46,8 +47,7 @@ export default function App() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
 
-  const today = todayKey();
-  const todayItem = roster.find((d) => isToday(d, today));
+  const todayItem = roster.find((d) => isToday(d, today, todayIsoValue));
 
   const months = useMemo(() => {
     const keys = new Set();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findLongWeekends, getHolidays, holidayStats, holidayTypeLabel, longWeekendFor } from './holidays.js';
+import { findLongWeekends, getHolidays, holidayName, holidayStats, holidayTypeLabel, longWeekendFor } from './holidays.js';
 
 describe('getHolidays', () => {
   it('finds a national holiday by roster fullDate', () => {
@@ -63,6 +63,16 @@ describe('longWeekendFor', () => {
 
   it('returns null outside a long weekend', () => {
     expect(longWeekendFor({ fullDate: '9 Desember 2026' })).toBeNull();
+  });
+});
+
+describe('holidayName', () => {
+  it('translates known API names', () => {
+    expect(holidayName({ name: 'Christmas Day' })).toBe('Hari Raya Natal');
+  });
+
+  it('keeps unknown names', () => {
+    expect(holidayName({ name: 'Hari Antikorupsi Sedunia' })).toBe('Hari Antikorupsi Sedunia');
   });
 });
 

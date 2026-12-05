@@ -24,8 +24,14 @@ describe('todayKey', () => {
 
 describe('isToday', () => {
   it('matches the roster date string', () => {
-    expect(isToday({ date: '5 Des' }, '5 Des')).toBe(true);
-    expect(isToday({ date: '4 Des' }, '5 Des')).toBe(false);
+    expect(isToday({ date: '5 Des' }, '5 Des', '2026-12-05')).toBe(true);
+    expect(isToday({ date: '4 Des' }, '5 Des', '2026-12-05')).toBe(false);
+  });
+
+  it('does not match the same day in another year', () => {
+    const item = { date: '1 Jan', fullDate: '1 Januari 2027' };
+    expect(isToday(item, '1 Jan', '2027-01-01')).toBe(true);
+    expect(isToday(item, '1 Jan', '2026-01-01')).toBe(false);
   });
 });
 

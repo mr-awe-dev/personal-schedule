@@ -1,24 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { LOCALSTORAGE_KEYS } from '../utils/constants.js';
 import { nextShift, reminderBody, REMINDER_MINUTES } from '../utils/reminder.js';
+import { readStorage, writeStorage } from '../utils/storage.js';
 
 const supportsNotification = () => typeof window !== 'undefined' && 'Notification' in window;
-
-const readNotified = () => {
-  try {
-    return localStorage.getItem(LOCALSTORAGE_KEYS.notified);
-  } catch {
-    return null;
-  }
-};
-
-const writeNotified = (key) => {
-  try {
-    localStorage.setItem(LOCALSTORAGE_KEYS.notified, key);
-  } catch {
-    // storage penuh atau diblokir: reminder tetap jalan di sesi ini
-  }
-};
 
 async function showNotification(title, body) {
   const options = { body, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png' };
@@ -48,8 +33,8 @@ export function useShiftReminder(roster) {
   useEffect(() => {
     if (!next || next.minutesUntil > REMINDER_MINUTES || permission !== 'granted') return;
     const key = `${next.item.fullDate}-${next.item.time}`;
-    if (readNotified() === key) return;
-    writeNotified(key);
+    if (readStorage(LOCALSTORAGE_KEYS.notified) === key) return;
+    writeStorage(LOCALSTORAGE_KEYS.notified, key);
     showNotification('Shift dalam 60 menit', reminderBody(next.item)).catch(() => {
       // notifikasi gagal (izin dicabut atau browser tidak mendukung)
     });

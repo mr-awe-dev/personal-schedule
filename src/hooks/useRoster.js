@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { LOCALSTORAGE_KEYS } from '../utils/constants.js';
+import { readStorage, writeStorage } from '../utils/storage.js';
 import defaultRoster from '../assets/defaultRoster.json';
 
 const clean = (list) => list.map(({ isToday: _isToday, ...rest }) => rest);
 
 function loadRoster() {
   try {
-    const saved = localStorage.getItem(LOCALSTORAGE_KEYS.roster);
-    if (!saved) return clean(defaultRoster);
-    return clean(JSON.parse(saved));
+    const saved = readStorage(LOCALSTORAGE_KEYS.roster);
+    return saved ? clean(JSON.parse(saved)) : clean(defaultRoster);
   } catch {
     return clean(defaultRoster);
   }
@@ -20,13 +20,13 @@ export function useRoster() {
   const saveRoster = (next) => {
     const cleaned = clean(next);
     setRoster(cleaned);
-    localStorage.setItem(LOCALSTORAGE_KEYS.roster, JSON.stringify(cleaned));
+    writeStorage(LOCALSTORAGE_KEYS.roster, JSON.stringify(cleaned));
   };
 
   const resetRoster = () => {
     const cleaned = clean(defaultRoster);
     setRoster(cleaned);
-    localStorage.setItem(LOCALSTORAGE_KEYS.roster, JSON.stringify(cleaned));
+    writeStorage(LOCALSTORAGE_KEYS.roster, JSON.stringify(cleaned));
   };
 
   return { roster, saveRoster, resetRoster };

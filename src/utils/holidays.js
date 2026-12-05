@@ -30,6 +30,37 @@ export function holidayTypeLabel(holiday) {
   return holiday.isJointHoliday ? 'Cuti Bersama' : 'Libur Nasional';
 }
 
+const HOLIDAY_NAMES = {
+  "New Year's Day": 'Tahun Baru Masehi',
+  'New Year\'s Eve': 'Malam Tahun Baru',
+  'Ascension of the Prophet Muhammad (Tentative Date)': 'Isra Mikraj Nabi Muhammad',
+  'Chinese New Year Joint Holiday': 'Cuti Bersama Tahun Baru Imlek',
+  "Chinese New Year's Day": 'Tahun Baru Imlek',
+  "Joint Holiday for Bali's Day of Silence and Hindu New Year (Nyepi)": 'Cuti Bersama Nyepi',
+  "Bali's Day of Silence and Hindu New Year (Nyepi)": 'Hari Raya Nyepi',
+  'Idul Fitri Joint Holiday': 'Cuti Bersama Idul Fitri',
+  'Idul Fitri (Tentative Date)': 'Hari Raya Idul Fitri',
+  'Idul Fitri Holiday (Tentative Date)': 'Hari Raya Idul Fitri',
+  'Good Friday': 'Wafat Isa Almasih',
+  'Easter Sunday': 'Paskah',
+  'International Labor Day': 'Hari Buruh Internasional',
+  'Ascension Day of Jesus Christ': 'Kenaikan Isa Almasih',
+  'Joint Holiday after Ascension Day': 'Cuti Bersama Kenaikan Isa Almasih',
+  'Idul Adha (Tentative Date)': 'Hari Raya Idul Adha',
+  'Joint Holiday for Idul Adha': 'Cuti Bersama Idul Adha',
+  "Waisak Day (Buddha's Anniversary) (Tentative Date)": 'Hari Raya Waisak',
+  'Pancasila Day': 'Hari Lahir Pancasila',
+  'Muharram / Islamic New Year (Tentative Date)': 'Tahun Baru Islam',
+  'Indonesian Independence Day': 'Hari Kemerdekaan Indonesia',
+  'Maulid Nabi Muhammad (Tentative Date)': 'Maulid Nabi Muhammad',
+  'Christmas Eve Joint Holiday': 'Cuti Bersama Malam Natal',
+  'Christmas Day': 'Hari Raya Natal',
+};
+
+export function holidayName(holiday) {
+  return HOLIDAY_NAMES[holiday.name] ?? holiday.name;
+}
+
 export function findLongWeekends(holidays, year) {
   const holidayByDay = new Map();
   for (const holiday of holidays) {

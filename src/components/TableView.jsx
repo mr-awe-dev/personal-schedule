@@ -70,6 +70,13 @@ export default function TableView({ roster, filter, onRowClick, todayKey }) {
             </tr>
           </thead>
           <tbody>
+            {sorted.length === 0 && (
+              <tr>
+                <td colSpan={COLUMNS.length} className="px-4 py-8 text-center text-sm text-slate-500">
+                  Tidak ada jadwal pada bulan atau filter ini.
+                </td>
+              </tr>
+            )}
             {sorted.map((item, idx) => (
               <TableRow
                 key={item.date + idx}

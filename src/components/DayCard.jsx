@@ -1,5 +1,5 @@
 import { isToday } from '../utils/date.js';
-import { getHolidays, holidayTypeLabel } from '../utils/holidays.js';
+import { getHolidays, holidayName, holidayTypeLabel } from '../utils/holidays.js';
 
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
@@ -42,14 +42,14 @@ export default function DayCard({ item, filter, onClick, todayKey }) {
             {holidays.map((holiday) => (
               <span
                 key={`${holiday.date}-${holiday.name}`}
-                title={`${holidayTypeLabel(holiday)}: ${holiday.name}`}
+                title={`${holidayTypeLabel(holiday)}: ${holidayName(holiday)}`}
                 className={`inline-block max-w-full truncate rounded border px-1.5 py-0.5 text-[10px] font-bold ${
                   holiday.isJointHoliday
                     ? 'bg-orange-50 text-orange-700 border-orange-100'
                     : 'bg-red-50 text-red-700 border-red-200'
                 }`}
               >
-                {holidayTypeLabel(holiday)}: {holiday.name}
+                {holidayTypeLabel(holiday)}: {holidayName(holiday)}
               </span>
             ))}
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getHolidays, holidayTypeLabel, longWeekendFor } from '../utils/holidays.js';
+import { getHolidays, holidayName, holidayTypeLabel, longWeekendFor } from '../utils/holidays.js';
 import { trapFocus } from '../utils/a11y.js';
 
 const SHIFT_CLASS = {
@@ -73,7 +73,7 @@ export default function DetailModal({ isOpen, onClose, item, onEdit, onDelete })
           {holidays.length > 0 && (
             <div className="flex justify-between gap-3 text-sm">
               <span className="text-slate-500">Hari Libur</span>
-              <strong className="text-right">{holidays.map((holiday) => `${holidayTypeLabel(holiday)}: ${holiday.name}`).join(', ')}</strong>
+              <strong className="text-right">{holidays.map((holiday) => `${holidayTypeLabel(holiday)}: ${holidayName(holiday)}`).join(', ')}</strong>
             </div>
           )}
           {longWeekend && (
