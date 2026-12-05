@@ -12,6 +12,7 @@ export const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Ming
 export const LOCALSTORAGE_KEYS = {
   roster: 'jadwal_roster',
   theme: 'jadwal_theme',
+  notified: 'jadwal_notified',
 };
 
 export const DEFAULT_THEME = 'light';

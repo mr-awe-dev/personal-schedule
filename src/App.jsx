@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useRoster } from './hooks/useRoster.js';
 import { useTheme } from './hooks/useTheme.js';
+import { useShiftReminder } from './hooks/useShiftReminder.js';
 import Header from './components/Header.jsx';
+import ReminderBanner from './components/ReminderBanner.jsx';
 import StatsRow from './components/StatsRow.jsx';
 import Toolbar from './components/Toolbar.jsx';
 import CalendarView from './components/CalendarView.jsx';
@@ -34,6 +36,7 @@ const SHIFT_DESCRIPTIONS = {
 export default function App() {
   const { roster, saveRoster, resetRoster } = useRoster();
   const { theme, toggleTheme } = useTheme();
+  const { next, permission, requestPermission } = useShiftReminder(roster);
   const [currentFilter, setCurrentFilter] = useState('all');
   const [currentView, setCurrentView] = useState('calendar');
   const [searchTerm, setSearchTerm] = useState('');
@@ -135,6 +138,7 @@ export default function App() {
           todayKey={today}
           monthLabelText={monthLabel(activeMonthKey)}
         />
+        <ReminderBanner next={next} permission={permission} onRequestPermission={requestPermission} />
         <StatsRow stats={stats} currentFilter={currentFilter} onFilter={setCurrentFilter} />
         <Toolbar
           currentFilter={currentFilter}

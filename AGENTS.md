@@ -27,7 +27,7 @@ Urutan verifikasi: `npm run lint` -> `npm test` -> `npm run build`.
 ## Arsitektur
 
 - SPA satu halaman. `src/App.jsx` pemilik state filter, view (calendar/table), bulan aktif, modal detail, dan form shift.
-- `src/hooks/useRoster.js` dan `src/hooks/useTheme.js` menyimpan ke localStorage: kunci `jadwal_roster` dan `jadwal_theme`.
+- `src/hooks/useRoster.js`, `src/hooks/useTheme.js`, dan `src/hooks/useShiftReminder.js` menyimpan ke localStorage: kunci `jadwal_roster`, `jadwal_theme`, dan `jadwal_notified`.
 - `src/utils/date.js` (format dan bulan), `src/utils/holidays.js` (libur), `src/utils/roster.js` (buat/urutkan/cari item, jam kerja), `src/utils/export.js` (JSON/CSV/ICS), `src/utils/parseFile.js` (upload), `src/utils/a11y.js` (focus trap).
 - Data bawaan: `src/assets/defaultRoster.json`. `src/assets/holidays.json` dihasilkan `npm run holidays`. Reset lewat tautan "Gunakan jadwal bawaan" atau hapus kunci localStorage.
 - Navigasi bulan: `monthData` difilter dari `fullDate`; view menerima `monthData`, bukan seluruh roster. Modal menyimpan objek item, bukan indeks.
@@ -36,12 +36,13 @@ Urutan verifikasi: `npm run lint` -> `npm test` -> `npm run build`.
 ## Jebakan
 
 - Tailwind hanya mendeteksi string kelas statis. Map `SHIFT_CLASS` terduplikasi di `src/components/DayCard.jsx`, `TableRow.jsx`, dan `DetailModal.jsx`; token warna ada di blok `@theme` `src/index.css`. Menambah tipe shift berarti mengubah `src/utils/constants.js`, ketiga map itu, `SHIFT_DESCRIPTIONS` di `src/App.jsx`, `@theme`, dan override dark mode.
-- Dark mode manual: override `[data-theme='dark'] ... !important` di `src/index.css`, dipasang lewat atribut `data-theme` pada `<html>` oleh `useTheme`.
+- Dark mode: override variabel warna Tailwind (`--color-*`) dan beberapa selektor bertarget di `src/index.css` (tanpa `!important`), dipasang lewat atribut `data-theme` pada `<html>` oleh `useTheme`. Jangan meng-override token yang dipakai untuk teks dan latar sekaligus (mis. `--color-white`, `--color-slate-900`).
 - Upload menimpa seluruh roster setelah konfirmasi. Hanya `.json` dan `.csv`; PDF ditolak di `src/utils/parseFile.js` walau hint UI menyebut PDF. Field wajib roster: `date, fullDate, day, shortDay, week, type, label, time, partner`. Field opsional: `otherMonth` dan `isToday` (jangan dipakai; dibersihkan oleh `useRoster`).
 - Tanggal "hari ini" dihitung saat mount dari kunci `"D Mmm"` (`src/utils/date.js`), bukan disimpan di data. Tidak ada refresh tengah malam, dan tahun tidak dibandingkan.
 - Kalender memakai grid datar: offset awal dihitung dari hari item pertama dan hanya berlaku di `lg`. Kirim data yang sudah terurut (`sortRoster`).
 - Parser CSV memakai `parseCsv` (mendukung tanda kutip) dan mengembalikan semua nilai sebagai string (mis. `week` jadi `"1"`).
 - PWA: service worker hanya aktif di build produksi (`vite preview`/deploy), tidak di `npm run dev`. Ikon di `public/icons/`; registrasi di `src/main.jsx` lewat `virtual:pwa-register`.
+- Pengingat shift (`useShiftReminder`) hanya berjalan saat aplikasi terbuka dan memakai Notification API; latar belakang butuh push server.
 
 ## Konvensi
 
