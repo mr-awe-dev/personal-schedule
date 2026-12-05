@@ -23,6 +23,7 @@ import {
 } from './utils/date.js';
 import { sortRoster, toRosterItem, totalHours, filterBySearch } from './utils/roster.js';
 import { exportRoster } from './utils/export.js';
+import { holidayStats } from './utils/holidays.js';
 
 const SHIFT_DESCRIPTIONS = {
   office: '09:00 - 17:00',
@@ -70,6 +71,7 @@ export default function App() {
 
   const shortMonth = monthShort(activeMonthKey);
   const monthHours = totalHours(monthData);
+  const holidaySummary = holidayStats(Number(activeMonthKey.slice(0, 4)));
   const stats = [
     {
       key: 'all',
@@ -147,6 +149,7 @@ export default function App() {
           onView={setCurrentView}
           totalDays={visibleData.length}
           monthHours={monthHours}
+          holidaySummary={holidaySummary}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           onExport={(format) => exportRoster(visibleData, format, todayIso())}

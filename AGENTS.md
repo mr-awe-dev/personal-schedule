@@ -28,7 +28,7 @@ Urutan verifikasi: `npm run lint` -> `npm test` -> `npm run build`.
 
 - SPA satu halaman. `src/App.jsx` pemilik state filter, view (calendar/table), bulan aktif, modal detail, dan form shift.
 - `src/hooks/useRoster.js`, `src/hooks/useTheme.js`, dan `src/hooks/useShiftReminder.js` menyimpan ke localStorage: kunci `jadwal_roster`, `jadwal_theme`, dan `jadwal_notified`.
-- `src/utils/date.js` (format dan bulan), `src/utils/holidays.js` (libur), `src/utils/roster.js` (buat/urutkan/cari item, jam kerja), `src/utils/export.js` (JSON/CSV/ICS), `src/utils/parseFile.js` (upload), `src/utils/a11y.js` (focus trap).
+- `src/utils/date.js` (format dan bulan), `src/utils/holidays.js` (libur, statistik, long weekend), `src/utils/roster.js` (buat/urutkan/cari item, jam kerja), `src/utils/export.js` (JSON/CSV/ICS), `src/utils/parseFile.js` (upload), `src/utils/a11y.js` (focus trap).
 - Data bawaan: `src/assets/defaultRoster.json`. `src/assets/holidays.json` dihasilkan `npm run holidays`. Reset lewat tautan "Gunakan jadwal bawaan" atau hapus kunci localStorage.
 - Navigasi bulan: `monthData` difilter dari `fullDate`; view menerima `monthData`, bukan seluruh roster. Modal menyimpan objek item, bukan indeks.
 - Entry: `index.html` -> `src/main.jsx` -> `src/App.jsx`.
@@ -41,6 +41,7 @@ Urutan verifikasi: `npm run lint` -> `npm test` -> `npm run build`.
 - Tanggal "hari ini" dihitung saat mount dari kunci `"D Mmm"` (`src/utils/date.js`), bukan disimpan di data. Tidak ada refresh tengah malam, dan tahun tidak dibandingkan.
 - Kalender memakai grid datar: offset awal dihitung dari hari item pertama dan hanya berlaku di `lg`. Kirim data yang sudah terurut (`sortRoster`).
 - Parser CSV memakai `parseCsv` (mendukung tanda kutip) dan mengembalikan semua nilai sebagai string (mis. `week` jadi `"1"`).
+- Endpoint `/holidays/indonesia/stats` (dan `years`, `types`, `next`, `upcoming`, `calendar`) mengembalikan `400 Invalid holiday ID` pada deployment api.co.id saat ini karena route `/{id}` menangkap path satu segmen. Statistik libur dan long weekend dihitung lokal di `src/utils/holidays.js`.
 - PWA: service worker hanya aktif di build produksi (`vite preview`/deploy), tidak di `npm run dev`. Ikon di `public/icons/`; registrasi di `src/main.jsx` lewat `virtual:pwa-register`.
 - Pengingat shift (`useShiftReminder`) hanya berjalan saat aplikasi terbuka dan memakai Notification API; latar belakang butuh push server.
 

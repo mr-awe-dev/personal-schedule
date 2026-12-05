@@ -9,7 +9,7 @@ Aplikasi jadwal shift kerja pribadi: kalender dan tabel harian, filter per jenis
 - Tambah, ubah, dan hapus shift langsung dari UI.
 - Upload jadwal dari file `.json` atau `.csv` (menimpa data setelah konfirmasi).
 - Badge libur nasional dan cuti bersama.
-- Ringkasan statistik bulanan dan total jam kerja.
+- Ringkasan statistik bulanan, total jam kerja, dan libur panjang.
 - Tema terang/gelap, data tersimpan di `localStorage`.
 - Installable dan offline (PWA).
 

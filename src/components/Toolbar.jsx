@@ -9,6 +9,7 @@ export default function Toolbar({
   onView,
   totalDays,
   monthHours,
+  holidaySummary,
   searchTerm,
   onSearchChange,
   onExport,
@@ -36,6 +37,14 @@ export default function Toolbar({
         <span className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500">
           {Number.isInteger(monthHours) ? monthHours : monthHours.toFixed(1)} jam
         </span>
+        {holidaySummary.total > 0 && (
+          <span
+            title={holidaySummary.longWeekends.map((weekend) => `${weekend.start} - ${weekend.end}`).join(', ')}
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700"
+          >
+            {holidaySummary.total} libur · {holidaySummary.longWeekends.length} libur panjang
+          </span>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <input
