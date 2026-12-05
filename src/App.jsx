@@ -7,6 +7,7 @@ import Toolbar from './components/Toolbar.jsx';
 import CalendarView from './components/CalendarView.jsx';
 import TableView from './components/TableView.jsx';
 import DetailModal from './components/DetailModal.jsx';
+import { todayKey, isToday } from './utils/date.js';
 
 export default function App() {
   const { roster, loading, saveRoster, resetRoster } = useRoster();
@@ -16,6 +17,8 @@ export default function App() {
   const [modalIdx, setModalIdx] = useState(null);
 
   const decData = roster.filter((d) => !d.otherMonth);
+  const today = todayKey();
+  const todayItem = roster.find((d) => isToday(d, today));
 
   const stats = [
     { key: 'all', title: 'Masuk (Des)', count: decData.filter((d) => d.type !== 'libur').length, suffix: ' Hari', desc: 'Dari 31 hari Des' },
@@ -52,6 +55,8 @@ export default function App() {
           toggleTheme={toggleTheme}
           onUpload={handleUpload}
           resetRoster={resetRoster}
+          todayItem={todayItem}
+          todayKey={today}
         />
         <StatsRow stats={stats} currentFilter={currentFilter} onFilter={handleFilter} />
         <Toolbar
@@ -62,9 +67,9 @@ export default function App() {
           totalDays={decData.length}
         />
         {currentView === 'calendar' ? (
-          <CalendarView roster={roster} filter={currentFilter} onDayClick={handleOpenModal} />
+          <CalendarView roster={roster} filter={currentFilter} onDayClick={handleOpenModal} todayKey={today} />
         ) : (
-          <TableView roster={roster} filter={currentFilter} onRowClick={handleOpenModal} />
+          <TableView roster={roster} filter={currentFilter} onRowClick={handleOpenModal} todayKey={today} />
         )}
         <DetailModal
           isOpen={modalIdx !== null}

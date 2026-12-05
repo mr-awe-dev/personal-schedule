@@ -53,8 +53,7 @@
     "type": "siang",
     "label": "Siang",
     "time": "15:00 - 23:00",
-    "partner": "Solo",
-    "isToday": true
+    "partner": "Solo"
   },
   {
     "date": "5 Des",

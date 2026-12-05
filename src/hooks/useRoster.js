@@ -6,23 +6,26 @@ export function useRoster() {
   const [roster, setRoster] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const clean = (list) => list.map(({ isToday, ...rest }) => rest);
+
   useEffect(() => {
     const saved = localStorage.getItem(LOCALSTORAGE_KEYS.roster);
     if (saved) {
       try {
-        setRoster(JSON.parse(saved));
+        setRoster(clean(JSON.parse(saved)));
       } catch {
-        setRoster(defaultRoster);
+        setRoster(clean(defaultRoster));
       }
     } else {
-      setRoster(defaultRoster);
+      setRoster(clean(defaultRoster));
     }
     setLoading(false);
   }, []);
 
   const saveRoster = (next) => {
-    setRoster(next);
-    localStorage.setItem(LOCALSTORAGE_KEYS.roster, JSON.stringify(next));
+    const cleaned = clean(next);
+    setRoster(cleaned);
+    localStorage.setItem(LOCALSTORAGE_KEYS.roster, JSON.stringify(cleaned));
   };
 
   const resetRoster = () => {

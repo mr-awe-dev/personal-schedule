@@ -1,3 +1,5 @@
+import { isToday } from '../utils/date.js';
+
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
   pagi: 'bg-pagi-bg text-pagi-fg border-pagi-ring',
@@ -7,8 +9,9 @@ const SHIFT_CLASS = {
   libur: 'bg-libur-bg text-libur-fg border-libur-ring',
 };
 
-export default function DayCard({ item, filter, idx, onClick }) {
+export default function DayCard({ item, filter, idx, onClick, todayKey }) {
   const isDimmed = filter !== 'all' && item.type !== filter;
+  const todayFlag = isToday(item, todayKey);
   const shiftClass = SHIFT_CLASS[item.type] || SHIFT_CLASS.libur;
   return (
     <div
@@ -18,12 +21,12 @@ export default function DayCard({ item, filter, idx, onClick }) {
       tabIndex={0}
       className={`min-h-[118px] p-3 flex flex-col justify-between cursor-pointer relative transition-all duration-200 hover:z-10 hover:-translate-y-1 hover:shadow-md hover:rounded-lg border-b border-r border-gray-100 ${
         item.otherMonth ? 'bg-gray-50/40' : ''
-      } ${isDimmed ? 'opacity-20 grayscale-60 hover:opacity-85 hover:grayscale-0' : ''} ${item.isToday ? 'bg-blue-50/50 ring-1 ring-blue-500' : ''}`}
+      } ${isDimmed ? 'opacity-20 grayscale-60 hover:opacity-85 hover:grayscale-0' : ''} ${todayFlag ? 'bg-blue-50/50 ring-1 ring-blue-500' : ''}`}
       aria-label={`Shift ${item.label} ${item.time}`}
     >
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-extrabold tracking-tight">{item.date}<span className="lg:hidden text-xs font-medium text-slate-400"> · {item.shortDay}</span></span>
-        {item.isToday && (
+        {todayFlag && (
           <span className="text-[10px] font-extrabold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-blue-600 text-white">Hari Ini</span>
         )}
       </div>

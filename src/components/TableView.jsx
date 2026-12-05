@@ -1,6 +1,7 @@
 import TableRow from './TableRow.jsx';
+import { isToday as isTodayItem } from '../utils/date.js';
 
-export default function TableView({ roster, filter, onRowClick }) {
+export default function TableView({ roster, filter, onRowClick, todayKey }) {
   const filtered = filter === 'all' ? roster : roster.filter((d) => d.type === filter);
   return (
     <section className="rounded-2xl border border-gray-100 bg-white/90 backdrop-blur-md overflow-hidden shadow-md">
@@ -18,7 +19,7 @@ export default function TableView({ roster, filter, onRowClick }) {
           <tbody>
             {filtered.map((item, idx) => {
               const realIdx = roster.indexOf(item);
-              return <TableRow key={item.date + idx} item={item} idx={realIdx} onClick={onRowClick} isToday={item.isToday} />;
+              return <TableRow key={item.date + idx} item={item} idx={realIdx} onClick={onRowClick} isToday={isTodayItem(item, todayKey)} />;
             })}
           </tbody>
         </table>
