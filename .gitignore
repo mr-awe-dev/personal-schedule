@@ -3,4 +3,7 @@ dist/
 .playwright-mcp/
 .opencode/
 *.local
+.env
+.env.*
+!.env.example
 .DS_Store

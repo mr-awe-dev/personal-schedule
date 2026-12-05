@@ -1,4 +1,5 @@
 import { isToday } from '../utils/date.js';
+import { getHolidays, holidayTypeLabel } from '../utils/holidays.js';
 
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
@@ -12,6 +13,7 @@ const SHIFT_CLASS = {
 export default function DayCard({ item, filter, idx, onClick, todayKey }) {
   const isDimmed = filter !== 'all' && item.type !== filter;
   const todayFlag = isToday(item, todayKey);
+  const holidays = getHolidays(item);
   const shiftClass = SHIFT_CLASS[item.type] || SHIFT_CLASS.libur;
   return (
     <div
@@ -25,7 +27,7 @@ export default function DayCard({ item, filter, idx, onClick, todayKey }) {
       aria-label={`Shift ${item.label} ${item.time}`}
     >
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-extrabold tracking-tight">{item.date}<span className="lg:hidden text-xs font-medium text-slate-400"> · {item.shortDay}</span></span>
+        <span className={`text-sm font-extrabold tracking-tight ${holidays.length > 0 ? 'text-red-600' : ''}`}>{item.date}<span className="lg:hidden text-xs font-medium text-slate-400"> · {item.shortDay}</span></span>
         {todayFlag && (
           <span className="text-[10px] font-extrabold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-blue-600 text-white">Hari Ini</span>
         )}
@@ -35,6 +37,23 @@ export default function DayCard({ item, filter, idx, onClick, todayKey }) {
           {item.label}
           {item.time !== '-' && <span className="block text-[10px] font-semibold mt-0.5 font-mono text-slate-600">{item.time}</span>}
         </div>
+        {holidays.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {holidays.map((holiday) => (
+              <span
+                key={`${holiday.date}-${holiday.name}`}
+                title={`${holidayTypeLabel(holiday)}: ${holiday.name}`}
+                className={`inline-block max-w-full truncate rounded border px-1.5 py-0.5 text-[10px] font-bold ${
+                  holiday.isJointHoliday
+                    ? 'bg-orange-50 text-orange-700 border-orange-100'
+                    : 'bg-red-50 text-red-700 border-red-200'
+                }`}
+              >
+                {holidayTypeLabel(holiday)}: {holiday.name}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="mt-2 flex items-center gap-1 text-xs text-slate-500 whitespace-nowrap overflow-hidden text-ellipsis">
           {item.type !== 'libur' ? (
             <>

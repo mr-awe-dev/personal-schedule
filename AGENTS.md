@@ -13,6 +13,7 @@ Panduan singkat untuk agen yang bekerja di repo ini.
 - `npm run dev` - dev server di http://localhost:5173
 - `npm run build` - build produksi ke `dist/`
 - `npm run preview` - pratinjau hasil build
+- `npm run holidays` - ambil hari libur dari API (butuh `API_CO_ID_KEY` di `.env`)
 
 Tidak ada script test/lint/typecheck. Jangan mengarang perintahnya.
 
@@ -26,6 +27,7 @@ Tidak ada script test/lint/typecheck. Jangan mengarang perintahnya.
 - SPA satu halaman. `src/App.jsx` pemilik state filter, view (calendar/table), dan modal.
 - `src/hooks/useRoster.js` dan `src/hooks/useTheme.js` menyimpan ke localStorage: kunci `jadwal_roster` dan `jadwal_theme`.
 - Data bawaan: `src/assets/defaultRoster.json`. Reset lewat tautan "Gunakan jadwal bawaan" atau hapus kunci localStorage.
+- `src/assets/holidays.json` dihasilkan `npm run holidays` dari API api.co.id; `src/utils/holidays.js` mencocokkan `fullDate` roster ke tanggal ISO.
 - Entry: `index.html` -> `src/main.jsx` -> `src/App.jsx`.
 - Bulan terkunci di Desember 2026: label statistik di `src/App.jsx` ("Masuk (Des)", "Dari 31 hari Des") dan badge bulan di `src/components/Header.jsx` perlu diubah bila roster pindah bulan.
 
@@ -46,3 +48,8 @@ Tidak ada script test/lint/typecheck. Jangan mengarang perintahnya.
 
 - Tanpa test otomatis. Setelah perubahan: `npm run build`, lalu cek manual di browser (dev server atau preview).
 - Artefak yang diabaikan git: `node_modules/`, `dist/`, `.opencode/`, `.playwright-mcp/`.
+
+## Deploy
+
+- Cloudflare Pages: build command `npm run holidays && npm run build`, output `dist`, secret `API_CO_ID_KEY`.
+- `.env` berisi `API_CO_ID_KEY`; jangan pernah di-commit (sudah diabaikan git).

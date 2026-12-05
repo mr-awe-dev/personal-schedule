@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { getHolidays, holidayTypeLabel } from '../utils/holidays.js';
 
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
@@ -19,6 +20,7 @@ export default function DetailModal({ isOpen, onClose, item }) {
 
   if (!isOpen || !item) return null;
   const shiftClass = SHIFT_CLASS[item.type] || SHIFT_CLASS.libur;
+  const holidays = getHolidays(item);
   return (
     <div
       onClick={onClose}
@@ -57,6 +59,12 @@ export default function DetailModal({ isOpen, onClose, item }) {
             <span className="text-slate-500">Catatan</span>
             <strong>{item.otherMonth ? 'Periode transisi kalender Desember' : item.type === 'libur' ? 'Hari libur terjadwal' : 'Jadwal operasional aktif'}</strong>
           </div>
+          {holidays.length > 0 && (
+            <div className="flex justify-between gap-3 text-sm">
+              <span className="text-slate-500">Hari Libur</span>
+              <strong className="text-right">{holidays.map((holiday) => `${holidayTypeLabel(holiday)}: ${holiday.name}`).join(', ')}</strong>
+            </div>
+          )}
         </div>
       </div>
     </div>
