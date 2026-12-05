@@ -4,8 +4,8 @@ Panduan singkat untuk agen yang bekerja di repo ini.
 
 ## Stack
 
-- Vite 8 + React 19 + Tailwind CSS 4 (plugin `@tailwindcss/vite`), JSX murni, ESM (`"type": "module"`).
-- Tanpa TypeScript, tanpa test runner, tanpa linter, tanpa formatter.
+- Vite 8 + React 19 + Tailwind CSS 4 (plugin `@tailwindcss/vite`), JSX murni, ESM (`"type": "module"`). PWA lewat `vite-plugin-pwa`.
+- Tanpa TypeScript. Test: Vitest + Testing Library (jsdom). Lint: ESLint 10 (flat config). Format: Prettier.
 
 ## Perintah
 
@@ -14,29 +14,34 @@ Panduan singkat untuk agen yang bekerja di repo ini.
 - `npm run build` - build produksi ke `dist/`
 - `npm run preview` - pratinjau hasil build
 - `npm run holidays` - ambil hari libur dari API (butuh `API_CO_ID_KEY` di `.env`)
+- `npm test` / `npm run test:watch` - jalankan test sekali / mode watch
+- `npm run lint` / `npm run format` - ESLint / Prettier
 
-Tidak ada script test/lint/typecheck. Jangan mengarang perintahnya.
+Urutan verifikasi: `npm run lint` -> `npm test` -> `npm run build`.
 
 ## Sumber kebenaran
 
-- `package.json`, `vite.config.js`, dan `src/index.css` adalah sumber kebenaran.
+- `package.json`, `vite.config.js`, `src/index.css`, `eslint.config.js`, dan `vitest.config.js` adalah sumber kebenaran.
 - `docs/specs/` (Bahasa Indonesia) dan `docs/plans/` (sebagian besar Bahasa Inggris) hanya riwayat desain dan sebagian basi: plan menyebut React 18, Tailwind 3, `tailwind.config.js`, dan `postcss.config.js` yang sudah tidak ada. Jangan ikuti docs bila bertentangan dengan kode.
 
 ## Arsitektur
 
-- SPA satu halaman. `src/App.jsx` pemilik state filter, view (calendar/table), dan modal.
+- SPA satu halaman. `src/App.jsx` pemilik state filter, view (calendar/table), bulan aktif, modal detail, dan form shift.
 - `src/hooks/useRoster.js` dan `src/hooks/useTheme.js` menyimpan ke localStorage: kunci `jadwal_roster` dan `jadwal_theme`.
-- Data bawaan: `src/assets/defaultRoster.json`. Reset lewat tautan "Gunakan jadwal bawaan" atau hapus kunci localStorage.
-- `src/assets/holidays.json` dihasilkan `npm run holidays` dari API api.co.id; `src/utils/holidays.js` mencocokkan `fullDate` roster ke tanggal ISO.
+- `src/utils/date.js` (format dan bulan), `src/utils/holidays.js` (libur), `src/utils/roster.js` (buat/urutkan/cari item, jam kerja), `src/utils/export.js` (JSON/CSV/ICS), `src/utils/parseFile.js` (upload), `src/utils/a11y.js` (focus trap).
+- Data bawaan: `src/assets/defaultRoster.json`. `src/assets/holidays.json` dihasilkan `npm run holidays`. Reset lewat tautan "Gunakan jadwal bawaan" atau hapus kunci localStorage.
+- Navigasi bulan: `monthData` difilter dari `fullDate`; view menerima `monthData`, bukan seluruh roster. Modal menyimpan objek item, bukan indeks.
 - Entry: `index.html` -> `src/main.jsx` -> `src/App.jsx`.
-- Bulan terkunci di Desember 2026: label statistik di `src/App.jsx` ("Masuk (Des)", "Dari 31 hari Des") dan badge bulan di `src/components/Header.jsx` perlu diubah bila roster pindah bulan.
 
 ## Jebakan
 
-- Tailwind hanya mendeteksi string kelas statis. Map `SHIFT_CLASS` terduplikasi di `src/components/DayCard.jsx`, `TableRow.jsx`, dan `DetailModal.jsx`; token warna ada di blok `@theme` `src/index.css`. Menambah tipe shift berarti mengubah `src/utils/constants.js`, ketiga map itu, `@theme`, dan override dark mode.
+- Tailwind hanya mendeteksi string kelas statis. Map `SHIFT_CLASS` terduplikasi di `src/components/DayCard.jsx`, `TableRow.jsx`, dan `DetailModal.jsx`; token warna ada di blok `@theme` `src/index.css`. Menambah tipe shift berarti mengubah `src/utils/constants.js`, ketiga map itu, `SHIFT_DESCRIPTIONS` di `src/App.jsx`, `@theme`, dan override dark mode.
 - Dark mode manual: override `[data-theme='dark'] ... !important` di `src/index.css`, dipasang lewat atribut `data-theme` pada `<html>` oleh `useTheme`.
-- Upload hanya menerima `.json` dan `.csv`. PDF ditolak di `src/utils/parseFile.js` walau hint UI menyebut PDF. Field wajib roster: `date, fullDate, day, shortDay, week, type, label, time, partner`. Field opsional: `otherMonth` (dikecualikan dari statistik Desember) dan `isToday` (jangan dipakai; dibersihkan oleh `useRoster`).
-- Tanggal "hari ini" dihitung saat mount dari kunci `"D Mmm"` (`src/utils/date.js`), bukan disimpan di data. Jangan menaruh `isToday` di roster. Tidak ada refresh tengah malam, dan tahun tidak dibandingkan.
+- Upload menimpa seluruh roster setelah konfirmasi. Hanya `.json` dan `.csv`; PDF ditolak di `src/utils/parseFile.js` walau hint UI menyebut PDF. Field wajib roster: `date, fullDate, day, shortDay, week, type, label, time, partner`. Field opsional: `otherMonth` dan `isToday` (jangan dipakai; dibersihkan oleh `useRoster`).
+- Tanggal "hari ini" dihitung saat mount dari kunci `"D Mmm"` (`src/utils/date.js`), bukan disimpan di data. Tidak ada refresh tengah malam, dan tahun tidak dibandingkan.
+- Kalender memakai grid datar: offset awal dihitung dari hari item pertama dan hanya berlaku di `lg`. Kirim data yang sudah terurut (`sortRoster`).
+- Parser CSV memakai `parseCsv` (mendukung tanda kutip) dan mengembalikan semua nilai sebagai string (mis. `week` jadi `"1"`).
+- PWA: service worker hanya aktif di build produksi (`vite preview`/deploy), tidak di `npm run dev`. Ikon di `public/icons/`; registrasi di `src/main.jsx` lewat `virtual:pwa-register`.
 
 ## Konvensi
 
@@ -46,7 +51,7 @@ Tidak ada script test/lint/typecheck. Jangan mengarang perintahnya.
 
 ## Verifikasi
 
-- Tanpa test otomatis. Setelah perubahan: `npm run build`, lalu cek manual di browser (dev server atau preview).
+- Setelah perubahan: `npm run lint`, `npm test`, `npm run build`, lalu cek manual di browser (dev server atau preview).
 - Artefak yang diabaikan git: `node_modules/`, `dist/`, `.opencode/`, `.playwright-mcp/`.
 
 ## Deploy

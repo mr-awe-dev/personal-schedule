@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRoster } from './hooks/useRoster.js';
 import { useTheme } from './hooks/useTheme.js';
 import Header from './components/Header.jsx';
@@ -7,45 +7,121 @@ import Toolbar from './components/Toolbar.jsx';
 import CalendarView from './components/CalendarView.jsx';
 import TableView from './components/TableView.jsx';
 import DetailModal from './components/DetailModal.jsx';
-import { todayKey, isToday } from './utils/date.js';
+import ShiftFormModal from './components/ShiftFormModal.jsx';
+import { SHIFT_TYPES } from './utils/constants.js';
+import {
+  daysInMonth,
+  isToday,
+  monthKeyFromDate,
+  monthKeyFromFullDate,
+  monthLabel,
+  monthShort,
+  todayIso,
+  todayKey,
+} from './utils/date.js';
+import { sortRoster, toRosterItem, totalHours, filterBySearch } from './utils/roster.js';
+import { exportRoster } from './utils/export.js';
+
+const SHIFT_DESCRIPTIONS = {
+  office: '09:00 - 17:00',
+  pagi: '07:00 - 15:00',
+  tengah: '10:30 - 18:30',
+  siang: '15:00 - 23:00',
+  malam: '23:00 - 07:00',
+  libur: 'Off duty',
+};
 
 export default function App() {
-  const { roster, loading, saveRoster, resetRoster } = useRoster();
+  const { roster, saveRoster, resetRoster } = useRoster();
   const { theme, toggleTheme } = useTheme();
   const [currentFilter, setCurrentFilter] = useState('all');
   const [currentView, setCurrentView] = useState('calendar');
-  const [modalIdx, setModalIdx] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeMonth, setActiveMonth] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
 
-  const decData = roster.filter((d) => !d.otherMonth);
   const today = todayKey();
   const todayItem = roster.find((d) => isToday(d, today));
 
+  const months = useMemo(() => {
+    const keys = new Set();
+    for (const item of roster) {
+      const key = monthKeyFromFullDate(item);
+      if (key) keys.add(key);
+    }
+    return [...keys].sort();
+  }, [roster]);
+
+  const currentMonth = monthKeyFromDate();
+  const defaultMonth = months.includes(currentMonth) ? currentMonth : (months[0] ?? currentMonth);
+  const activeMonthKey = activeMonth && months.includes(activeMonth) ? activeMonth : defaultMonth;
+
+  const monthData = useMemo(
+    () => roster.filter((item) => monthKeyFromFullDate(item) === activeMonthKey),
+    [roster, activeMonthKey],
+  );
+
+  const visibleData = useMemo(() => filterBySearch(monthData, searchTerm), [monthData, searchTerm]);
+
+  const shortMonth = monthShort(activeMonthKey);
+  const monthHours = totalHours(monthData);
   const stats = [
-    { key: 'all', title: 'Masuk (Des)', count: decData.filter((d) => d.type !== 'libur').length, suffix: ' Hari', desc: 'Dari 31 hari Des' },
-    { key: 'office', title: 'Office', count: decData.filter((d) => d.type === 'office').length, desc: '09:00 - 17:00' },
-    { key: 'pagi', title: 'Pagi', count: decData.filter((d) => d.type === 'pagi').length, desc: '07:00 - 15:00' },
-    { key: 'tengah', title: 'Tengah', count: decData.filter((d) => d.type === 'tengah').length, desc: '10:30 - 18:30' },
-    { key: 'siang', title: 'Siang', count: decData.filter((d) => d.type === 'siang').length, desc: '15:00 - 23:00' },
-    { key: 'malam', title: 'Malam', count: decData.filter((d) => d.type === 'malam').length, desc: '+3 hari awal Jan' },
-    { key: 'libur', title: 'Libur (Des)', count: decData.filter((d) => d.type === 'libur').length, suffix: ' Hari', desc: 'Off duty' },
+    {
+      key: 'all',
+      title: `Masuk (${shortMonth})`,
+      count: monthData.filter((d) => d.type !== 'libur').length,
+      suffix: ' Hari',
+      desc: `Dari ${daysInMonth(activeMonthKey)} hari ${shortMonth}`,
+    },
+    ...SHIFT_TYPES.map((shift) => ({
+      key: shift.key,
+      title: shift.key === 'libur' ? `Libur (${shortMonth})` : shift.label,
+      count: monthData.filter((d) => d.type === shift.key).length,
+      suffix: shift.key === 'libur' ? ' Hari' : undefined,
+      desc: SHIFT_DESCRIPTIONS[shift.key],
+    })),
   ];
 
-  const handleUpload = (newRoster) => {
-    const keptDecember = decData.filter((item) =>
-      newRoster.some((ni) => ni.date === item.date && ni.type === item.type)
-    );
-    const mergedNonDecember = newRoster.filter(
-      (ni) => !decData.some((existing) => existing.date === ni.date && existing.type === ni.type)
-    );
-    saveRoster([...keptDecember, ...mergedNonDecember]);
+  const closeOverlays = () => {
+    setSelectedItem(null);
+    setFormOpen(false);
+    setEditingItem(null);
   };
 
-  const handleFilter = (key) => setCurrentFilter(key);
-  const handleView = (view) => setCurrentView(view);
-  const handleOpenModal = (idx) => setModalIdx(idx);
-  const handleCloseModal = () => setModalIdx(null);
+  const handleUpload = (newRoster) => {
+    if (!window.confirm('Upload akan menimpa seluruh jadwal saat ini. Lanjutkan?')) return false;
+    saveRoster(sortRoster(newRoster));
+    setActiveMonth(monthKeyFromFullDate(newRoster[0]) ?? null);
+    closeOverlays();
+    return true;
+  };
 
-  if (loading) return null;
+  const handleReset = () => {
+    resetRoster();
+    closeOverlays();
+  };
+
+  const handleSaveShift = (form) => {
+    const item = toRosterItem(form);
+    const duplicate = roster.find((existing) => existing.fullDate === item.fullDate && existing !== editingItem);
+    if (duplicate && !window.confirm(`${item.fullDate} sudah punya shift. Timpa?`)) return;
+    const base = duplicate ? roster.filter((existing) => existing !== duplicate) : roster;
+    const next = editingItem
+      ? base.map((existing) => (existing === editingItem ? item : existing))
+      : [...base, item];
+    saveRoster(sortRoster(next));
+    setActiveMonth(monthKeyFromFullDate(item));
+    closeOverlays();
+  };
+
+  const handleDeleteShift = () => {
+    if (!selectedItem) return;
+    if (!window.confirm(`Hapus shift ${selectedItem.fullDate}?`)) return;
+    saveRoster(roster.filter((item) => item !== selectedItem));
+    setSelectedItem(null);
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 text-slate-900 p-4 md:p-6 font-sans transition-colors duration-300">
@@ -54,28 +130,57 @@ export default function App() {
           theme={theme}
           toggleTheme={toggleTheme}
           onUpload={handleUpload}
-          resetRoster={resetRoster}
+          resetRoster={handleReset}
           todayItem={todayItem}
           todayKey={today}
+          monthLabelText={monthLabel(activeMonthKey)}
         />
-        <StatsRow stats={stats} currentFilter={currentFilter} onFilter={handleFilter} />
+        <StatsRow stats={stats} currentFilter={currentFilter} onFilter={setCurrentFilter} />
         <Toolbar
           currentFilter={currentFilter}
-          onFilter={handleFilter}
+          onFilter={setCurrentFilter}
           currentView={currentView}
-          onView={handleView}
-          totalDays={decData.length}
+          onView={setCurrentView}
+          totalDays={visibleData.length}
+          monthHours={monthHours}
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          onExport={(format) => exportRoster(visibleData, format, todayIso())}
+          months={months}
+          activeMonth={activeMonthKey}
+          onMonthChange={setActiveMonth}
+          onAddShift={() => {
+            setEditingItem(null);
+            setFormOpen(true);
+          }}
         />
         {currentView === 'calendar' ? (
-          <CalendarView roster={roster} filter={currentFilter} onDayClick={handleOpenModal} todayKey={today} />
+          <CalendarView roster={visibleData} filter={currentFilter} onDayClick={setSelectedItem} todayKey={today} />
         ) : (
-          <TableView roster={roster} filter={currentFilter} onRowClick={handleOpenModal} todayKey={today} />
+          <TableView roster={visibleData} filter={currentFilter} onRowClick={setSelectedItem} todayKey={today} />
         )}
         <DetailModal
-          isOpen={modalIdx !== null}
-          onClose={handleCloseModal}
-          item={modalIdx !== null ? roster[modalIdx] : null}
+          isOpen={Boolean(selectedItem)}
+          onClose={() => setSelectedItem(null)}
+          item={selectedItem}
+          onEdit={() => {
+            setEditingItem(selectedItem);
+            setSelectedItem(null);
+            setFormOpen(true);
+          }}
+          onDelete={handleDeleteShift}
         />
+        {formOpen && (
+          <ShiftFormModal
+            initialItem={editingItem}
+            defaultDate={todayIso().startsWith(activeMonthKey) ? todayIso() : `${activeMonthKey}-01`}
+            onClose={() => {
+              setFormOpen(false);
+              setEditingItem(null);
+            }}
+            onSubmit={handleSaveShift}
+          />
+        )}
       </div>
     </div>
   );

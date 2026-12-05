@@ -1,3 +1,45 @@
+export function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (inQuotes) {
+      if (char === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += char;
+      }
+    } else if (char === '"') {
+      inQuotes = true;
+    } else if (char === ',') {
+      row.push(field);
+      field = '';
+    } else if (char === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else if (char !== '\r') {
+      field += char;
+    }
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  return rows.filter((cells) => cells.some((cell) => cell.trim().length > 0));
+}
+
 export function parseUploadedFile(file) {
   return new Promise((resolve, reject) => {
     const name = file.name.toLowerCase();
@@ -25,21 +67,20 @@ export function parseUploadedFile(file) {
       reader.onload = (e) => {
         try {
           const text = e.target.result;
-          const lines = text.split(/\r?\n/).filter((l) => l.length > 0);
-          if (lines.length === 0) throw new Error('Empty CSV file');
-          const headers = lines[0].split(',').map((h) => h.trim().toLowerCase());
+          const rows = parseCsv(text);
+          if (rows.length === 0) throw new Error('Empty CSV file');
+          const headers = rows[0].map((h) => h.trim().toLowerCase());
           const headerMap = {};
           required.forEach((k) => {
-            const idx = headers.indexOf(k);
+            const idx = headers.indexOf(k.toLowerCase());
             if (idx !== -1) headerMap[k] = idx;
           });
           const missing = required.filter((k) => !(k in headerMap));
           if (missing.length > 0) throw new Error('Missing CSV headers: ' + missing.join(', '));
-          const data = lines.slice(1).map((line) => {
-            const cells = line.split(',').map((c) => c.trim());
+          const data = rows.slice(1).map((cells) => {
             const item = {};
             Object.entries(headerMap).forEach(([key, idx]) => {
-              if (cells[idx]) item[key] = cells[idx];
+              if (cells[idx]) item[key] = cells[idx].trim();
             });
             return item;
           }).filter((item) => item.date && item.type);
@@ -61,47 +102,3 @@ export function parseUploadedFile(file) {
   });
 }
 
-export function extractPdfSchedule(text) {
-  const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
-  const datePattern = /(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember|Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)\s+(\d{4})/;
-  const typePattern = /(Office|Pagi|Tengah|Siang|Malam|Libur)/;
-  const timePattern = /(\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2})/;
-  const events = [];
-
-  for (let i = 0; i < lines.length - 1; i++) {
-    const dateMatch = lines[i].match(datePattern);
-    if (!dateMatch) continue;
-    const typeMatch = lines[i].match(typePattern);
-    const timeMatch = lines[i].match(timePattern);
-    if (!typeMatch || !timeMatch) continue;
-
-    const type = typeMatch[1].toLowerCase();
-    const time = timeMatch[1];
-    const dayNum = parseInt(dateMatch[1], 10);
-    const monthName = dateMatch[2];
-    const year = dateMatch[3];
-
-    const dayMap = {
-      Senin: 'Sen', Selasa: 'Sel', Rabu: 'Rab', Kamis: 'Kam',
-      Jumat: 'Jum', Sabtu: 'Sab', Minggu: 'Min',
-    };
-    const shortDay = dayMap[monthName] || monthName.substring(0, 3);
-
-    const partnerMatch = /(\S+)$/.exec(lines[i + 1] || '');
-    const partner = partnerMatch ? partnerMatch[1] : '';
-
-    events.push({
-      date: `${dayNum} ${monthName} ${year}`,
-      fullDate: `${dayNum} ${monthName} ${year}`,
-      day: monthName,
-      shortDay,
-      week: '',
-      type,
-      label: type,
-      time,
-      partner,
-    });
-  }
-
-  return events.length > 0 ? events : null;
-}

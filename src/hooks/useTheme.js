@@ -1,22 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { LOCALSTORAGE_KEYS, DEFAULT_THEME } from '../utils/constants.js';
 
+function loadTheme() {
+  try {
+    return localStorage.getItem(LOCALSTORAGE_KEYS.theme) || DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
 export function useTheme() {
-  const [theme, setTheme] = useState(DEFAULT_THEME);
+  const [theme, setTheme] = useState(loadTheme);
 
   useEffect(() => {
-    const saved = localStorage.getItem(LOCALSTORAGE_KEYS.theme);
-    const initial = saved || DEFAULT_THEME;
-    setTheme(initial);
-    document.documentElement.setAttribute('data-theme', initial);
-  }, []);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(LOCALSTORAGE_KEYS.theme, theme);
+  }, [theme]);
 
-  const toggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem(LOCALSTORAGE_KEYS.theme, next);
-  };
+  const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
 
   return { theme, toggleTheme };
 }

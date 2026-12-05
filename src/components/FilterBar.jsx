@@ -1,4 +1,4 @@
-export default function FilterBar({ currentFilter, onFilter }) {
+export default function FilterBar({ currentFilter, onFilter, total }) {
   const pills = [
     { key: 'all', label: 'Semua' },
     { key: 'office', label: 'Office' },
@@ -21,7 +21,7 @@ export default function FilterBar({ currentFilter, onFilter }) {
           }`}
           aria-pressed={currentFilter === p.key}
         >
-          {p.label} {p.key === 'all' ? '(' + 35 + ')' : ''}
+          {p.label} {p.key === 'all' ? '(' + total + ')' : ''}
         </button>
       ))}
     </div>

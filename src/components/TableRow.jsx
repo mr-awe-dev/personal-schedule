@@ -7,13 +7,20 @@ const SHIFT_CLASS = {
   libur: 'bg-libur-bg text-libur-fg border-libur-ring',
 };
 
-export default function TableRow({ item, idx, onClick, isToday }) {
+export default function TableRow({ item, onClick, isToday }) {
   const shiftClass = SHIFT_CLASS[item.type] || SHIFT_CLASS.libur;
   return (
     <tr
-      onClick={() => onClick(idx)}
+      onClick={() => onClick(item)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick(item);
+        }
+      }}
+      tabIndex={0}
       role="row"
-      className={`cursor-pointer transition-all hover:bg-white/50 ${isToday ? 'bg-blue-50/50' : ''}`}
+      className={`cursor-pointer transition-all hover:bg-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${isToday ? 'bg-blue-50/50' : ''}`}
     >
       <td className="px-4 py-3 border-b border-gray-100 font-semibold text-sm">
         {item.date} {isToday ? <span className="ml-2 text-[10px] font-bold uppercase bg-blue-600 text-white px-1.5 py-0.5 rounded">Hari Ini</span> : ''}

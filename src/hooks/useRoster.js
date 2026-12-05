@@ -1,26 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { LOCALSTORAGE_KEYS } from '../utils/constants.js';
 import defaultRoster from '../assets/defaultRoster.json';
 
-export function useRoster() {
-  const [roster, setRoster] = useState([]);
-  const [loading, setLoading] = useState(true);
+const clean = (list) => list.map(({ isToday: _isToday, ...rest }) => rest);
 
-  const clean = (list) => list.map(({ isToday, ...rest }) => rest);
-
-  useEffect(() => {
+function loadRoster() {
+  try {
     const saved = localStorage.getItem(LOCALSTORAGE_KEYS.roster);
-    if (saved) {
-      try {
-        setRoster(clean(JSON.parse(saved)));
-      } catch {
-        setRoster(clean(defaultRoster));
-      }
-    } else {
-      setRoster(clean(defaultRoster));
-    }
-    setLoading(false);
-  }, []);
+    if (!saved) return clean(defaultRoster);
+    return clean(JSON.parse(saved));
+  } catch {
+    return clean(defaultRoster);
+  }
+}
+
+export function useRoster() {
+  const [roster, setRoster] = useState(loadRoster);
 
   const saveRoster = (next) => {
     const cleaned = clean(next);
@@ -29,9 +24,10 @@ export function useRoster() {
   };
 
   const resetRoster = () => {
-    setRoster(defaultRoster);
-    localStorage.setItem(LOCALSTORAGE_KEYS.roster, JSON.stringify(defaultRoster));
+    const cleaned = clean(defaultRoster);
+    setRoster(cleaned);
+    localStorage.setItem(LOCALSTORAGE_KEYS.roster, JSON.stringify(cleaned));
   };
 
-  return { roster, loading, saveRoster, resetRoster };
+  return { roster, saveRoster, resetRoster };
 }

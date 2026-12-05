@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { getHolidays, holidayTypeLabel } from '../utils/holidays.js';
+import { trapFocus } from '../utils/a11y.js';
 
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
@@ -10,10 +11,17 @@ const SHIFT_CLASS = {
   libur: 'bg-libur-bg text-libur-fg border-libur-ring',
 };
 
-export default function DetailModal({ isOpen, onClose, item }) {
+export default function DetailModal({ isOpen, onClose, item, onEdit, onDelete }) {
+  const dialogRef = useRef(null);
+
   useEffect(() => {
     if (!isOpen) return;
-    const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const node = dialogRef.current;
+    node?.focus();
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else trapFocus(e, node);
+    };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
   }, [isOpen, onClose]);
@@ -27,6 +35,8 @@ export default function DetailModal({ isOpen, onClose, item }) {
       className="fixed inset-0 z-50 flex items-center justify-center p-2 bg-slate-900/55 backdrop-blur-sm transition-opacity duration-200"
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-2xl border border-gray-200 bg-white/95 backdrop-blur-md p-5 shadow-2xl"
         role="dialog"
@@ -65,6 +75,20 @@ export default function DetailModal({ isOpen, onClose, item }) {
               <strong className="text-right">{holidays.map((holiday) => `${holidayTypeLabel(holiday)}: ${holiday.name}`).join(', ')}</strong>
             </div>
           )}
+        </div>
+        <div className="mt-4 flex justify-end gap-2 border-t border-gray-100 pt-4">
+          <button
+            onClick={onDelete}
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"
+          >
+            Hapus
+          </button>
+          <button
+            onClick={onEdit}
+            className="rounded-lg border border-blue-600 bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
+          >
+            Ubah
+          </button>
         </div>
       </div>
     </div>

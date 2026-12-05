@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { filterBySearch, shiftHours, sortRoster, toRosterItem, totalHours } from './roster.js';
+
+describe('toRosterItem', () => {
+  it('builds a roster item from a form value', () => {
+    expect(
+      toRosterItem({ date: '2026-12-05', type: 'siang', startTime: '15:00', endTime: '23:00', partner: 'Solo' }),
+    ).toEqual({
+      date: '5 Des',
+      fullDate: '5 Desember 2026',
+      day: 'Sabtu',
+      shortDay: 'Sab',
+      week: 1,
+      type: 'siang',
+      label: 'Siang',
+      time: '15:00 - 23:00',
+      partner: 'Solo',
+    });
+  });
+
+  it('clears time and partner for a day off', () => {
+    const item = toRosterItem({ date: '2026-12-06', type: 'libur', startTime: '', endTime: '', partner: 'Solo' });
+    expect(item.time).toBe('-');
+    expect(item.partner).toBe('-');
+  });
+
+  it('uses a dash when partner is empty', () => {
+    const item = toRosterItem({ date: '2026-12-07', type: 'office', startTime: '09:00', endTime: '17:00', partner: '  ' });
+    expect(item.partner).toBe('-');
+  });
+});
+
+describe('shiftHours', () => {
+  it('counts a regular shift', () => {
+    expect(shiftHours('09:00 - 17:00')).toBe(8);
+  });
+
+  it('counts a night shift across midnight', () => {
+    expect(shiftHours('23:00 - 07:00')).toBe(8);
+  });
+
+  it('returns zero for a day off or invalid time', () => {
+    expect(shiftHours('-')).toBe(0);
+    expect(shiftHours('')).toBe(0);
+  });
+});
+
+describe('totalHours', () => {
+  it('sums the month', () => {
+    expect(totalHours([{ time: '09:00 - 17:00' }, { time: '15:00 - 23:00' }, { time: '-' }])).toBe(16);
+  });
+});
+
+describe('filterBySearch', () => {
+  const roster = [
+    { date: '5 Des', fullDate: '5 Desember 2026', day: 'Sabtu', type: 'libur', label: 'Libur', time: '-', partner: '-' },
+    { date: '6 Des', fullDate: '6 Desember 2026', day: 'Minggu', type: 'office', label: 'Office', time: '09:00 - 17:00', partner: 'Solo' },
+  ];
+
+  it('returns all items for an empty term', () => {
+    expect(filterBySearch(roster, '  ')).toHaveLength(2);
+  });
+
+  it('matches partner and shift label case-insensitively', () => {
+    expect(filterBySearch(roster, 'solo')).toEqual([roster[1]]);
+    expect(filterBySearch(roster, 'LIBUR')).toEqual([roster[0]]);
+  });
+
+  it('returns an empty list when nothing matches', () => {
+    expect(filterBySearch(roster, 'xyz')).toEqual([]);
+  });
+});
+
+describe('sortRoster', () => {
+  it('sorts by fullDate without mutating the input', () => {
+    const input = [
+      { fullDate: '5 Desember 2026', time: '15:00 - 23:00' },
+      { fullDate: '1 Januari 2027', time: '23:00 - 07:00' },
+      { fullDate: '1 Desember 2026', time: '09:00 - 17:00' },
+    ];
+    const sorted = sortRoster(input);
+    expect(sorted.map((item) => item.fullDate)).toEqual([
+      '1 Desember 2026',
+      '5 Desember 2026',
+      '1 Januari 2027',
+    ]);
+    expect(input[0].fullDate).toBe('5 Desember 2026');
+  });
+});

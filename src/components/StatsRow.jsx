@@ -15,13 +15,15 @@ function Counter({ target }) {
   useEffect(() => {
     const start = performance.now();
     const duration = 650;
+    let frameId;
     const frame = (now) => {
       const progress = Math.min((now - start) / duration, 1);
       const ease = 1 - Math.pow(1 - progress, 3);
       setCount(Math.round(ease * target));
-      if (progress < 1) requestAnimationFrame(frame);
+      if (progress < 1) frameId = requestAnimationFrame(frame);
     };
-    requestAnimationFrame(frame);
+    frameId = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(frameId);
   }, [target]);
   return count;
 }

@@ -10,15 +10,15 @@ const SHIFT_CLASS = {
   libur: 'bg-libur-bg text-libur-fg border-libur-ring',
 };
 
-export default function DayCard({ item, filter, idx, onClick, todayKey }) {
+export default function DayCard({ item, filter, onClick, todayKey }) {
   const isDimmed = filter !== 'all' && item.type !== filter;
   const todayFlag = isToday(item, todayKey);
   const holidays = getHolidays(item);
   const shiftClass = SHIFT_CLASS[item.type] || SHIFT_CLASS.libur;
   return (
     <div
-      onClick={() => onClick(idx)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClick(idx); }}
+      onClick={() => onClick(item)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClick(item); }}
       role="button"
       tabIndex={0}
       className={`min-h-[118px] p-3 flex flex-col justify-between cursor-pointer relative transition-all duration-200 hover:z-10 hover:-translate-y-1 hover:shadow-md hover:rounded-lg border-b border-r border-gray-100 ${

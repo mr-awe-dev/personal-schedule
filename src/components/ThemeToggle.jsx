@@ -8,7 +8,7 @@ export default function ThemeToggle({ theme, toggleTheme }) {
       onClick={toggleTheme}
       className="w-11 h-11 rounded-lg border border-gray-200 bg-white/80 text-slate-900 hover:scale-105 transition-all grid place-items-center shadow-sm"
       title="Ganti Tema Terang/Gelap"
-      aria-label="Toggle Theme"
+      aria-label="Ganti tema"
     >
       <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: isDark ? SUN_ICON : MOON_ICON }} />
     </button>

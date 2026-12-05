@@ -3,6 +3,7 @@ import DayCard from './DayCard.jsx';
 const WEEKDAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
 export default function CalendarView({ roster, filter, onDayClick, todayKey }) {
+  const offset = roster.length > 0 ? Math.max(0, WEEKDAYS.indexOf(roster[0].day)) : 0;
   return (
     <main className="rounded-2xl border border-gray-100 bg-white/90 backdrop-blur-md overflow-hidden shadow-md">
       <div className="hidden lg:grid grid-cols-7 bg-gray-50 border-b border-gray-100">
@@ -11,8 +12,11 @@ export default function CalendarView({ roster, filter, onDayClick, todayKey }) {
         ))}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7">
+        {Array.from({ length: offset }, (_, i) => (
+          <div key={`blank-${i}`} className="hidden lg:block min-h-[118px] border-b border-r border-gray-100 bg-gray-50/20" />
+        ))}
         {roster.map((item, idx) => (
-          <DayCard key={item.date + idx} item={item} filter={filter} idx={idx} onClick={onDayClick} todayKey={todayKey} />
+          <DayCard key={item.date + idx} item={item} filter={filter} onClick={onDayClick} todayKey={todayKey} />
         ))}
       </div>
     </main>
