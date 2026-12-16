@@ -83,6 +83,9 @@ Implementasi:
 
 ## Deploy
 
-- Cloudflare Pages: build command `npm run holidays && npm run build`, output `dist`, secret `API_CO_ID_KEY`.
+- Produksi: <https://jadwal-shift.pages.dev/> (Cloudflare Pages, project `jadwal-shift`).
+- Deploy manual: `npm run build` lalu `npm run deploy` (`wrangler pages deploy`). Login sekali dengan `npx wrangler login`.
+- `wrangler.toml` menetapkan `name = "jadwal-shift"` dan `pages_build_output_dir = "./dist"`.
+- Build otomatis Cloudflare Pages: build command `npm run holidays && npm run build`, output `dist`, secret `API_CO_ID_KEY`.
 - `.env` berisi `API_CO_ID_KEY`; jangan pernah di-commit (sudah diabaikan git).
 - Header keamanan (CSP, nosniff, Referrer-Policy, Permissions-Policy) ada di `public/_headers`; CSP masih mengizinkan `'unsafe-inline'` untuk script (tema awal) dan style.

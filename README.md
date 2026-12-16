@@ -51,11 +51,24 @@ Jangan commit `.env`. File itu sudah diabaikan git.
 
 ## Deploy
 
-Cloudflare Pages:
+Produksi: <https://jadwal-shift.pages.dev/> (Cloudflare Pages, project `jadwal-shift`).
+
+Deploy manual:
+
+```
+npm run build
+npm run deploy
+```
+
+`npm run deploy` menjalankan `wrangler pages deploy`. Login sekali dengan `npx wrangler login`.
+
+Build otomatis di Cloudflare Pages:
 
 - Build command: `npm run holidays && npm run build`
 - Build output directory: `dist`
 - Environment variable: `API_CO_ID_KEY` (secret)
+
+`npm run holidays` butuh `API_CO_ID_KEY`. Tanpa key, pakai `npm run build` dan `src/assets/holidays.json` yang sudah ada.
 
 ## Struktur
 
