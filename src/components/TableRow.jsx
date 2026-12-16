@@ -1,3 +1,5 @@
+import WorkStatusBadge from './WorkStatusBadge.jsx';
+
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
   pagi: 'bg-pagi-bg text-pagi-fg border-pagi-ring',
@@ -33,6 +35,9 @@ export default function TableRow({ item, onClick, isToday }) {
       </td>
       <td className="px-4 py-3 border-b border-gray-100 text-sm font-mono text-slate-500">{item.time}</td>
       <td className="px-4 py-3 border-b border-gray-100 text-sm">{item.partner}</td>
+      <td className="px-4 py-3 border-b border-gray-100 text-sm">
+        <WorkStatusBadge type={item.type} day={item.day} />
+      </td>
     </tr>
   );
 }

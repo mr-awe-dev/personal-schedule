@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import TableRow from './TableRow.jsx';
 import { isToday as isTodayItem, parseFullDate } from '../utils/date.js';
+import { workStatus } from '../utils/roster.js';
 
 const COLUMNS = [
   { key: 'date', label: 'Tanggal' },
@@ -8,6 +9,7 @@ const COLUMNS = [
   { key: 'type', label: 'Jenis Shift' },
   { key: 'time', label: 'Jam Operasional' },
   { key: 'partner', label: 'Partner Shift' },
+  { key: 'status', label: 'Status' },
 ];
 
 export default function TableView({ roster, filter, onRowClick, todayKey }) {
@@ -22,6 +24,7 @@ export default function TableView({ roster, filter, onRowClick, todayKey }) {
         const parsed = parseFullDate(item.fullDate);
         return parsed ? new Date(parsed.year, parsed.month, parsed.day).getTime() : 0;
       }
+      if (sortKey === 'status') return workStatus(item.type, item.day) ?? '';
       return String(item[sortKey] ?? '').toLowerCase();
     };
     const factor = direction === 'asc' ? 1 : -1;

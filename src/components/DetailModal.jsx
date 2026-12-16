@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { getHolidays, holidayName, holidayTypeLabel, longWeekendFor } from '../utils/holidays.js';
 import { trapFocus } from '../utils/a11y.js';
+import { workStatus } from '../utils/roster.js';
+import WorkStatusBadge from './WorkStatusBadge.jsx';
 
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
@@ -54,6 +56,12 @@ export default function DetailModal({ isOpen, onClose, item, onEdit, onDelete })
           Shift {item.label}
         </div>
         <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-gray-100">
+          {workStatus(item.type, item.day) && (
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-500">Status Kerja</span>
+              <WorkStatusBadge type={item.type} day={item.day} />
+            </div>
+          )}
           <div className="flex justify-between text-sm">
             <span className="text-slate-500">Jam Kerja</span>
             <strong className="font-mono text-slate-600">{item.time === '-' ? 'Tidak ada jadwal' : item.time + ' WIB'}</strong>

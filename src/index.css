@@ -28,6 +28,12 @@
   --color-libur-fg: #64748b;
   --color-libur-ring: rgba(100, 116, 139, 0.18);
   --color-libur-glow: rgba(100, 116, 139, 0.18);
+  --color-wfo-bg: #eff6ff;
+  --color-wfo-fg: #1d4ed8;
+  --color-wfo-ring: rgba(29, 78, 216, 0.22);
+  --color-wfh-bg: #ecfdf5;
+  --color-wfh-fg: #047857;
+  --color-wfh-ring: rgba(4, 120, 87, 0.22);
 }
 
 @layer base {
@@ -96,6 +102,12 @@
   --color-libur-bg: rgba(148, 163, 184, 0.1);
   --color-libur-fg: #94a3b8;
   --color-libur-ring: rgba(148, 163, 184, 0.2);
+  --color-wfo-bg: rgba(59, 130, 246, 0.16);
+  --color-wfo-fg: #60a5fa;
+  --color-wfo-ring: rgba(96, 165, 250, 0.3);
+  --color-wfh-bg: rgba(16, 185, 129, 0.16);
+  --color-wfh-fg: #34d399;
+  --color-wfh-ring: rgba(52, 211, 153, 0.3);
 }
 
 [data-theme='dark'] #root > div {

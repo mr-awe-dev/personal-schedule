@@ -1,5 +1,6 @@
 import { isToday } from '../utils/date.js';
 import { getHolidays, holidayName, holidayTypeLabel } from '../utils/holidays.js';
+import WorkStatusBadge from './WorkStatusBadge.jsx';
 
 const SHIFT_CLASS = {
   office: 'bg-office-bg text-office-fg border-office-ring',
@@ -28,9 +29,12 @@ export default function DayCard({ item, filter, onClick, todayKey }) {
     >
       <div className="flex items-center justify-between mb-3">
         <span className={`text-sm font-extrabold tracking-tight ${holidays.length > 0 ? 'text-red-600' : ''}`}>{item.date}<span className="lg:hidden text-xs font-medium text-slate-400"> · {item.shortDay}</span></span>
-        {todayFlag && (
-          <span className="text-[10px] font-extrabold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-blue-600 text-white">Hari Ini</span>
-        )}
+        <div className="flex items-center gap-1">
+          <WorkStatusBadge type={item.type} day={item.day} />
+          {todayFlag && (
+            <span className="text-[10px] font-extrabold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-blue-600 text-white">Hari Ini</span>
+          )}
+        </div>
       </div>
       <div className="flex-1">
         <div className={`px-2 py-1 rounded-lg font-bold text-xs border ${shiftClass}`}>

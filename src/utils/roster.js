@@ -34,6 +34,17 @@ export function toRosterItem({ date, type, startTime, endTime, partner }) {
   };
 }
 
+const WEEKEND_DAYS = new Set(['Sabtu', 'Minggu']);
+const WFO_TYPES = new Set(['office', 'tengah']);
+const WFH_TYPES = new Set(['siang', 'malam']);
+
+export function workStatus(type, day) {
+  if (type === 'pagi') return WEEKEND_DAYS.has(day) ? 'WFH' : 'WFO';
+  if (WFO_TYPES.has(type)) return 'WFO';
+  if (WFH_TYPES.has(type)) return 'WFH';
+  return null;
+}
+
 export function shiftHours(time) {
   const match = String(time).match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/);
   if (!match) return 0;

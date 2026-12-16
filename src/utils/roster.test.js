@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { filterBySearch, filterByWeek, shiftHours, sortRoster, toRosterItem, totalHours } from './roster.js';
+import {
+  filterBySearch,
+  filterByWeek,
+  shiftHours,
+  sortRoster,
+  toRosterItem,
+  totalHours,
+  workStatus,
+} from './roster.js';
 
 describe('toRosterItem', () => {
   it('builds a roster item from a form value', () => {
@@ -27,6 +35,30 @@ describe('toRosterItem', () => {
   it('uses a dash when partner is empty', () => {
     const item = toRosterItem({ date: '2026-12-07', type: 'office', startTime: '09:00', endTime: '17:00', partner: '  ' });
     expect(item.partner).toBe('-');
+  });
+});
+
+describe('workStatus', () => {
+  it('marks office and tengah as WFO', () => {
+    expect(workStatus('office', 'Sabtu')).toBe('WFO');
+    expect(workStatus('tengah', 'Minggu')).toBe('WFO');
+  });
+
+  it('marks siang and malam as WFH', () => {
+    expect(workStatus('siang', 'Senin')).toBe('WFH');
+    expect(workStatus('malam', 'Jumat')).toBe('WFH');
+  });
+
+  it('marks pagi as WFO on weekdays and WFH on weekends', () => {
+    expect(workStatus('pagi', 'Senin')).toBe('WFO');
+    expect(workStatus('pagi', 'Jumat')).toBe('WFO');
+    expect(workStatus('pagi', 'Sabtu')).toBe('WFH');
+    expect(workStatus('pagi', 'Minggu')).toBe('WFH');
+  });
+
+  it('returns no status for libur or unknown types', () => {
+    expect(workStatus('libur', 'Senin')).toBeNull();
+    expect(workStatus('lainnya', 'Senin')).toBeNull();
   });
 });
 
